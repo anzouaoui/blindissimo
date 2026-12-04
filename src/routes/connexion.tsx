@@ -69,8 +69,8 @@ function AuthPage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-sm px-6 pb-20">
-        <h1 className="text-center font-display text-4xl font-extrabold">{mode === "in" ? "Connexion" : "Inscription"}</h1>
+      <main className="mx-auto max-w-sm px-4 pb-10 sm:px-6 sm:pb-20">
+        <h1 className="text-center font-display text-3xl font-extrabold sm:text-4xl">{mode === "in" ? "Connexion" : "Inscription"}</h1>
         {sent ? (
           <p className="mt-8 rounded-lg border border-primary bg-primary/10 p-5 text-center">
             Vérifiez votre boîte mail pour confirmer votre compte, puis revenez vous connecter.
@@ -101,13 +101,13 @@ function AuthPage() {
                 <Label htmlFor="password">Mot de passe</Label>
                 <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required />
               </div>
-              <Button type="submit" disabled={busy}>{mode === "in" ? "Se connecter" : "Créer mon compte"}</Button>
+              <Button type="submit" className="h-11" disabled={busy}>{mode === "in" ? "Se connecter" : "Créer mon compte"}</Button>
             </form>
             <p className="mt-6 text-center text-sm text-muted-foreground">
               {mode === "in" ? "Pas encore de compte ?" : "Déjà inscrit ?"}{" "}
-              <button className="text-primary underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+              <Button variant="link" className="h-11 px-1" onClick={() => setMode(mode === "in" ? "up" : "in")}>
                 {mode === "in" ? "S'inscrire" : "Se connecter"}
-              </button>
+              </Button>
             </p>
           </>
         )}

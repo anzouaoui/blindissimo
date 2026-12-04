@@ -56,32 +56,32 @@ function Game() {
         <Finish level={level} score={score} total={questions.length} onReplay={() => { setQuestions(buildQuestions(level)); setIndex(0); setScore(0); setPicked(null); }} />
       ) : (
         <div>
-          <div className="mb-6 flex items-center justify-between text-sm text-muted-foreground">
+          <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm text-muted-foreground sm:mb-6">
             <span>Morceau {index + 1} / {questions.length}</span>
             <span>Score : <strong className="text-primary">{score}</strong></span>
           </div>
           <Player key={`${index}-${q.query}`} piece={q} />
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="mt-5 grid gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-3">
             {q.choices.map((c) => {
               const state = picked ? (c === q.composer ? "border-success bg-success/20" : c === picked ? "border-destructive bg-destructive/20" : "opacity-60") : "hover:border-primary";
               return (
-                <button
+                <Button variant="outline"
                   key={c}
                   disabled={!!picked}
                   onClick={() => { setPicked(c); if (c === q.composer) setScore((s) => s + 1); }}
-                  className={`rounded-lg border border-border bg-card px-5 py-4 text-left font-display text-xl transition ${state}`}
+                  className={`h-auto min-h-12 min-w-0 justify-start whitespace-normal rounded-lg border border-border bg-card px-4 py-3 text-left font-display text-lg leading-snug disabled:opacity-100 sm:min-h-16 sm:px-5 sm:text-xl ${state}`}
                 >
                   {c}
-                </button>
+                </Button>
               );
             })}
           </div>
           {picked && (
-            <div className="mt-6 flex flex-col items-center gap-3 text-center">
+            <div className="mt-4 flex flex-col items-center gap-3 text-center sm:mt-6" aria-live="polite">
               <p className="text-muted-foreground">
                 {picked === q.composer ? "Bravo !" : "Raté…"} C'était <em className="text-foreground">{q.title}</em> de <strong className="text-primary">{q.composer}</strong>.
               </p>
-              <Button onClick={() => { setPicked(null); setIndex((i) => i + 1); }}>
+              <Button className="h-12 w-full sm:w-auto" onClick={() => { setPicked(null); setIndex((i) => i + 1); }}>
                 {index + 1 < questions.length ? "Morceau suivant" : "Voir mon score"}
               </Button>
             </div>
@@ -96,8 +96,8 @@ function Shell({ level, children }: { level: number; children: React.ReactNode }
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-2xl px-6 pb-20">
-        <h1 className="mb-8 text-center font-display text-4xl font-extrabold">
+      <main className="mx-auto max-w-2xl px-4 pb-10 sm:px-6 sm:pb-20">
+        <h1 className="mb-5 text-center font-display text-2xl font-extrabold leading-snug sm:mb-8 sm:text-4xl">
           Niveau {level} <span className="text-primary">· {LEVEL_NAMES[level - 1]}</span>
         </h1>
         {children}
@@ -126,7 +126,7 @@ function Player({ piece }: { piece: { query: string; dz?: number } }) {
   }, [url]);
 
   return (
-    <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-card/70 p-8">
+    <div className="flex min-h-32 flex-col items-center justify-center gap-4 rounded-lg border border-border bg-card/70 p-4 text-center sm:min-h-48 sm:p-8">
       {url === undefined ? (
         <Loader2 className="size-16 animate-spin text-primary" aria-label="Chargement de l'extrait" />
       ) : url === null ? (
@@ -140,13 +140,13 @@ function Player({ piece }: { piece: { query: string; dz?: number } }) {
             onPause={() => setPlaying(false)}
             onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime / (e.currentTarget.duration || 30))}
           />
-          <button
+          <Button
             onClick={() => { if (playing) audio.current?.pause(); else audio.current?.play().catch(() => toast.error("Impossible de lancer l'extrait.")); }}
-            className="flex size-24 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:scale-105"
+            className="size-16 shrink-0 rounded-full p-0 motion-safe:transition-transform motion-safe:hover:scale-105 sm:size-24 [&_svg]:size-7 sm:[&_svg]:size-10"
             aria-label={playing ? "Pause" : "Écouter l'extrait"}
           >
             {playing ? <Pause className="size-10" /> : <Play className="ml-1 size-10" />}
-          </button>
+          </Button>
           <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
             <div className="h-full bg-primary transition-all" style={{ width: `${progress * 100}%` }} />
           </div>
@@ -169,12 +169,12 @@ function Finish({ level, score, total, onReplay }: { level: number; score: numbe
     onError: () => toast.error("Le score n'a pas pu être enregistré."),
   });
   return (
-    <div className="rounded-xl border border-border bg-card/70 p-8 text-center">
+    <div className="rounded-lg border border-border bg-card/70 p-5 text-center sm:p-8">
       <p className="text-muted-foreground">Votre score</p>
       <p className="font-display text-7xl font-extrabold text-primary">{score}<span className="text-3xl text-muted-foreground"> / {total}</span></p>
       <div className="mt-6">
         {!ready ? null : user ? (
-          <Button onClick={() => save.mutate()} disabled={save.isPending || save.isSuccess}>
+          <Button className="h-auto min-h-12 w-full whitespace-normal break-words py-3" onClick={() => save.mutate()} disabled={save.isPending || save.isSuccess}>
             Enregistrer mon score{username ? ` (${username})` : ""}
           </Button>
         ) : (
@@ -183,9 +183,9 @@ function Finish({ level, score, total, onReplay }: { level: number; score: numbe
           </p>
         )}
       </div>
-      <div className="mt-4 flex justify-center gap-4 text-sm">
-        <button onClick={onReplay} className="text-primary underline">Rejouer</button>
-        {level < 10 && <Link to="/jouer/$level" params={{ level: String(level + 1) }} className="text-primary underline">Niveau suivant</Link>}
+      <div className="mt-4 grid gap-2 text-sm sm:flex sm:justify-center">
+        <Button variant="outline" className="h-11" onClick={onReplay}>Rejouer</Button>
+        {level < 10 && <Button asChild variant="outline" className="h-11"><Link to="/jouer/$level" params={{ level: String(level + 1) }}>Niveau suivant</Link></Button>}
       </div>
     </div>
   );

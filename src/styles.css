@@ -160,4 +160,14 @@
   }
 }
 
-body { background-image: var(--gradient-stage); background-attachment: fixed; font-family: var(--font-sans); min-height: 100vh; }
+body { background-image: var(--gradient-stage); background-attachment: fixed; font-family: var(--font-sans); min-height: 100dvh; }
+
+@layer base {
+  html { scroll-padding-bottom: env(safe-area-inset-bottom); }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  button, a, input { touch-action: manipulation; }
+  input { min-width: 0; }
+  @media (max-width: 639px) {
+    input { min-height: 44px; font-size: 16px; }
+  }
+}

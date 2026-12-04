@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { SiteHeader } from "@/components/site-header";
 import { supabase } from "@/integrations/supabase/client";
 import { LEVEL_NAMES } from "@/lib/pieces";
+import { Button } from "@/components/ui/button";
 
 type Row = { player_name: string; score: number; is_me: boolean };
 
@@ -50,14 +51,13 @@ function Board() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-6 pb-20">
-        <h1 className="text-center font-display text-5xl font-extrabold">Classement</h1>
-        <div className="mt-8 flex flex-wrap justify-center gap-2">
+      <main className="mx-auto max-w-3xl px-4 pb-10 sm:px-6 sm:pb-20">
+        <h1 className="text-center font-display text-3xl font-extrabold sm:text-5xl">Classement</h1>
+        <div className="mt-5 grid grid-cols-5 justify-center gap-2 sm:mt-8 sm:flex">
           {LEVEL_NAMES.map((n, i) => (
-            <Link key={n} to="/classement" search={{ niveau: i + 1 }}
-              className={`rounded-full border px-3 py-1 text-sm ${niveau === i + 1 ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}>
+            <Button asChild key={n} variant={niveau === i + 1 ? "default" : "outline"} className="h-11 min-w-0 px-0 sm:w-11"><Link to="/classement" search={{ niveau: i + 1 }} aria-label={`Niveau ${i + 1} : ${n}`} aria-current={niveau === i + 1 ? "page" : undefined}>
               {i + 1}
-            </Link>
+            </Link></Button>
           ))}
         </div>
         <p className="mt-4 text-center text-muted-foreground">Niveau {niveau} · {LEVEL_NAMES[niveau - 1]}</p>
@@ -73,7 +73,7 @@ function Board() {
         ) : (
           <ol className="mt-6 divide-y divide-border rounded-xl border border-border bg-card/70">
             {rows.slice(0, 50).map((r, i) => (
-              <li key={r.player_name + i} className={`grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center px-5 py-3 ${i === myRank ? "bg-primary/10" : ""}`}>
+              <li key={r.player_name + i} className={`grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:px-5 ${i === myRank ? "bg-primary/10" : ""}`}>
                 <span className="font-display text-xl text-primary">{i + 1}</span>
                 <span className="truncate">{r.player_name}</span>
                 <span className="font-semibold">{r.score} / 20</span>

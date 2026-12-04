@@ -35,3 +35,4 @@ use the editor.
 - Piece catalogue lives in src/lib/pieces.ts (10 levels × 20); rules in src/lib/game.ts, tested in src/test/game.test.ts.
 - Apple button shows title only: Apple's official logo file isn't in the project yet (never draw a substitute).
 - profiles/scores are owner-read only; public leaderboard goes through `leaderboard(level)` RPC and pseudo checks through `username_available(name)` (no ids exposed).
+- Use responsive grid navigation, shrinkable text tracks, and at least 44px phone touch targets; this prevents horizontal overflow and keeps game/account controls easy to tap.

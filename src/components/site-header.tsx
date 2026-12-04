@@ -1,28 +1,31 @@
 import { Link } from "@tanstack/react-router";
 import { Music, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
 
 export function SiteHeader() {
   const { user, username } = useAuth();
   return (
-    <header className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-6">
-      <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-2xl font-extrabold text-primary">
-        <Music className="size-6" aria-hidden /> Classico Quizz
+    <header className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-4 sm:flex sm:justify-between sm:gap-4 sm:px-6 sm:py-6">
+      <Link to="/" className="flex min-w-0 items-center gap-2 font-display text-xl font-extrabold text-primary sm:text-2xl">
+        <Music className="size-5 shrink-0 sm:size-6" aria-hidden /><span className="truncate">Classico Quizz</span>
       </Link>
-      <nav className="flex items-center gap-5 text-sm text-muted-foreground">
-        <Link to="/" className="hover:text-foreground" activeProps={{ className: "text-foreground" }} activeOptions={{ exact: true }}>Niveaux</Link>
-        <Link to="/classement" search={{ niveau: 1 }} className="hover:text-foreground" activeProps={{ className: "text-foreground" }}>Classement</Link>
+      <nav aria-label="Navigation principale" className="col-span-2 row-start-2 grid grid-cols-2 gap-2 border-b border-border pb-3 text-sm text-muted-foreground sm:flex sm:border-0 sm:pb-0">
+        <Button asChild variant="ghost" className="h-11 sm:h-9"><Link to="/" activeProps={{ className: "bg-muted text-foreground" }} activeOptions={{ exact: true }}>Niveaux</Link></Button>
+        <Button asChild variant="ghost" className="h-11 sm:h-9"><Link to="/classement" search={{ niveau: 1 }} activeProps={{ className: "bg-muted text-foreground" }}>Classement</Link></Button>
+      </nav>
+      <div className="col-start-2 row-start-1 shrink-0">
         {user ? (
           <>
-            <Link to="/profil" className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-foreground hover:border-primary" activeProps={{ className: "border-primary" }}>
-              <UserRound className="size-4" aria-hidden />
-              <span className="max-w-32 truncate">{username ?? "Mon profil"}</span>
-            </Link>
+            <Button asChild variant="outline" className="h-11 w-11 p-0 sm:h-9 sm:w-auto sm:px-3"><Link to="/profil" aria-label="Mon profil" title={username ?? "Mon profil"} activeProps={{ className: "border-primary" }}>
+              <UserRound className="size-4 shrink-0" aria-hidden />
+              <span className="hidden max-w-32 truncate sm:block">{username ?? "Mon profil"}</span>
+            </Link></Button>
           </>
         ) : (
-          <Link to="/connexion" className="rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground">Connexion</Link>
+          <Button asChild className="h-11 px-3 sm:h-9"><Link to="/connexion">Connexion</Link></Button>
         )}
-      </nav>
+      </div>
     </header>
   );
 }

@@ -26,7 +26,7 @@ export const Route = createFileRoute("/profil")({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-border bg-card/70 p-6">
+    <section className="min-w-0 border-t border-border py-5 sm:py-6">
       <h2 className="mb-4 font-display text-2xl font-bold">{title}</h2>
       {children}
     </section>
@@ -92,10 +92,10 @@ function Profile() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto grid max-w-2xl gap-6 px-6 pb-20">
+      <main className="mx-auto grid max-w-2xl gap-4 px-4 pb-10 sm:gap-6 sm:px-6 sm:pb-20">
         <div className="text-center">
-          <h1 className="font-display text-5xl font-extrabold">{username}</h1>
-          <p className="mt-2 text-muted-foreground">{user.email}</p>
+          <h1 className="break-words font-display text-3xl font-extrabold sm:text-5xl">{username}</h1>
+          <p className="mt-2 break-all text-muted-foreground">{user.email}</p>
         </div>
 
         <Section title="Mes meilleurs scores">
@@ -113,9 +113,9 @@ function Profile() {
         </Section>
 
         <Section title="Pseudo">
-          <form className="flex gap-2" onSubmit={saveName}>
+          <form className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={saveName}>
             <Input aria-label="Pseudo" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={24} required />
-            <Button type="submit" disabled={busy || name.trim() === username}>Enregistrer</Button>
+            <Button type="submit" className="h-11" disabled={busy || name.trim() === username}>Enregistrer</Button>
           </form>
         </Section>
 
@@ -130,12 +130,12 @@ function Profile() {
                 <Label htmlFor="new">Nouveau mot de passe</Label>
                 <Input id="new" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} minLength={6} required />
               </div>
-              <Button type="submit" disabled={busy} className="justify-self-start">Changer le mot de passe</Button>
+              <Button type="submit" disabled={busy} className="h-11 w-full sm:w-auto sm:justify-self-start">Changer le mot de passe</Button>
             </form>
           </Section>
         )}
 
-        <Button variant="outline" className="justify-self-center" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/" }); }}>
+        <Button variant="outline" className="h-11 w-full sm:w-auto sm:justify-self-center" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/" }); }}>
           Se déconnecter
         </Button>
       </main>
