@@ -28,9 +28,9 @@ export const Route = createFileRoute("/classement")({
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(boardQuery(deps.niveau, deps.style)),
   head: () => ({
     meta: [
-      { title: "Classement — Classico Quizz" },
+      { title: "Classement — Blindissimo" },
       { name: "description", content: "Le classement des meilleurs mélomanes, niveau par niveau." },
-      { property: "og:title", content: "Classement — Classico Quizz" },
+      { property: "og:title", content: "Classement — Blindissimo" },
       { property: "og:description", content: "Le classement des meilleurs mélomanes, niveau par niveau." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

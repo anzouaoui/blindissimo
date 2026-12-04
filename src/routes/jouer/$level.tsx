@@ -21,9 +21,9 @@ export const Route = createFileRoute("/jouer/$level")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData ? `${styleInfo(loaderData.style)?.label} · Niveau ${loaderData.level} — Classico Quizz` : "Jouer — Classico Quizz" },
+      { title: loaderData ? `${styleInfo(loaderData.style)?.label} · Niveau ${loaderData.level} — Blindissimo` : "Jouer — Blindissimo" },
       { name: "description", content: "Écoutez l'extrait et choisissez la bonne réponse parmi quatre propositions." },
-      { property: "og:title", content: "Jouer — Classico Quizz" },
+      { property: "og:title", content: "Jouer — Blindissimo" },
       { property: "og:description", content: "Un blind test classique, K-pop, génériques ou chanson française : écoutez et trouvez la bonne réponse." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

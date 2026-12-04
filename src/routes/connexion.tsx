@@ -11,9 +11,9 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/connexion")({
   head: () => ({
     meta: [
-      { title: "Connexion — Classico Quizz" },
+      { title: "Connexion — Blindissimo" },
       { name: "description", content: "Créez votre compte pour réserver votre pseudo et enregistrer vos scores." },
-      { property: "og:title", content: "Connexion — Classico Quizz" },
+      { property: "og:title", content: "Connexion — Blindissimo" },
       { property: "og:description", content: "Créez votre compte pour réserver votre pseudo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

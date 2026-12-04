@@ -7,9 +7,9 @@ export const Route = createFileRoute("/")({
   validateSearch: styleSearch,
   head: () => ({
     meta: [
-      { title: "Classico Quizz — Classique, K-pop, génériques et chanson française" },
+      { title: "Blindissimo — Blind test classique, K-pop, génériques et chanson française" },
       { name: "description", content: "Jouez au blind test classique, K-pop, génériques et chanson française : dix niveaux de vingt extraits par catégorie." },
-      { property: "og:title", content: "Classico Quizz" },
+      { property: "og:title", content: "Blindissimo" },
       { property: "og:description", content: "Blind test classique, K-pop, génériques et chanson française : dix niveaux de vingt extraits par catégorie." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -28,7 +28,7 @@ function Index() {
         <section className="py-6 text-center sm:py-12">
           <p className="text-sm uppercase tracking-[0.3em] text-primary">Blind test</p>
           <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-5xl md:text-7xl">
-            Classico <em className="text-primary">Quizz</em>
+            Blind<em className="text-primary">issimo</em>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground sm:mt-6 sm:text-lg">
             {styleInfo(style)?.prompt}

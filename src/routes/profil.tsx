@@ -13,9 +13,9 @@ import { StyleSelector } from "@/components/style-selector";
 export const Route = createFileRoute("/profil")({
   head: () => ({
     meta: [
-      { title: "Mon profil — Classico Quizz" },
+      { title: "Mon profil — Blindissimo" },
       { name: "description", content: "Vos paramètres et vos meilleurs scores." },
-      { property: "og:title", content: "Mon profil — Classico Quizz" },
+      { property: "og:title", content: "Mon profil — Blindissimo" },
       { property: "og:description", content: "Vos paramètres et vos meilleurs scores." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
