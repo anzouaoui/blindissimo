@@ -60,7 +60,7 @@ function Game() {
             <span>Morceau {index + 1} / {questions.length}</span>
             <span>Score : <strong className="text-primary">{score}</strong></span>
           </div>
-          <Player key={q.query} piece={q} />
+          <Player key={`${index}-${q.query}`} piece={q} />
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {q.choices.map((c) => {
               const state = picked ? (c === q.composer ? "border-success bg-success/20" : c === picked ? "border-destructive bg-destructive/20" : "opacity-60") : "hover:border-primary";
@@ -117,6 +117,13 @@ function Player({ piece }: { piece: { query: string; dz?: number } }) {
     findPreview(piece).then((u) => alive && setUrl(u)).catch(() => alive && setUrl(null));
     return () => { alive = false; };
   }, [piece]);
+
+  // L'extrait démarre dès qu'il est chargé. Si le navigateur bloque la lecture
+  // automatique, le bouton reste disponible.
+  useEffect(() => {
+    if (!url) return;
+    audio.current?.play().catch(() => {});
+  }, [url]);
 
   return (
     <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-card/70 p-8">
