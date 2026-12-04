@@ -3,7 +3,7 @@ import { buildQuestions } from "@/lib/game";
 import { parseStyle, styleLevels, styleLevelNames, styleSearch } from "@/lib/music-styles";
 
 describe("additional music styles", () => {
-  for (const style of ["kpop", "cartoons", "french"] as const) {
+  for (const style of ["kpop", "cartoons", "french", "musicals", "disney", "films", "frenchrap"] as const) {
     it(`${style} has ten levels of twenty original excerpts and four category-specific answers`, () => {
       expect(styleLevels(style)).toHaveLength(10);
       expect(styleLevelNames(style)).toHaveLength(10);
@@ -26,6 +26,10 @@ describe("additional music styles", () => {
       expect(new Set(questions.map((q) => `${q.composer}|${q.title.toLowerCase()}`)).size).toBe(200);
     });
   }
+  it("recognises the four new categories in links", () => {
+    for (const style of ["musicals", "disney", "films", "frenchrap"] as const) expect(parseStyle(style)).toBe(style);
+    expect(parseStyle("unknown")).toBe("classical");
+  });
   it("keeps classical as the default and preserves its ten levels", () => {
     expect(parseStyle(undefined)).toBe("classical");
     expect(styleLevels("classical")).toHaveLength(10);

@@ -15,3 +15,7 @@
 - [x] Add 10 levels of 20 distinct original French songs and artist answers.
 - [x] Add category selection and separate saved scores/leaderboards/profile.
 - [x] Verify catalogue rules, playback and phone/desktop layouts.
+# Comédies musicales, Disney, musiques de films, rap français
+- [x] Add four categories with 10 levels of 20 pinned original recordings each.
+- [x] Accept the new categories in saved scores and leaderboards.
+- [x] Verify catalogue rules, category tabs on phone and playback.
