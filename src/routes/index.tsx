@@ -7,10 +7,10 @@ export const Route = createFileRoute("/")({
   validateSearch: styleSearch,
   head: () => ({
     meta: [
-      { title: "Classico Quizz — Classique, K-pop et génériques" },
-      { name: "description", content: "Jouez au blind test classique, K-pop et génériques de dessins animés. Écoutez et choisissez parmi quatre réponses." },
+      { title: "Classico Quizz — Classique, K-pop, génériques et chanson française" },
+      { name: "description", content: "Jouez au blind test classique, K-pop, génériques et chanson française : dix niveaux de vingt extraits par catégorie." },
       { property: "og:title", content: "Classico Quizz" },
-      { property: "og:description", content: "Blind test classique, K-pop et génériques de dessins animés." },
+      { property: "og:description", content: "Blind test classique, K-pop, génériques et chanson française : dix niveaux de vingt extraits par catégorie." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

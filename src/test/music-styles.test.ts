@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildQuestions } from "@/lib/game";
-import { parseStyle, styleLevels, styleLevelNames } from "@/lib/music-styles";
+import { parseStyle, styleLevels, styleLevelNames, styleSearch } from "@/lib/music-styles";
 
 describe("additional music styles", () => {
-  for (const style of ["kpop", "cartoons"] as const) {
+  for (const style of ["kpop", "cartoons", "french"] as const) {
     it(`${style} has ten levels of twenty original excerpts and four category-specific answers`, () => {
       expect(styleLevels(style)).toHaveLength(10);
       expect(styleLevelNames(style)).toHaveLength(10);
@@ -35,5 +35,14 @@ describe("additional music styles", () => {
     const answers = styleLevels("cartoons").flat().map((p) => p.composer);
     expect(answers).toContain("Inspecteur Gadget");
     expect(answers).toContain("One Piece");
+  });
+  it("preserves the French category in links and selects its own catalogue", () => {
+    expect(parseStyle("french")).toBe("french");
+    expect(styleSearch({ style: "french" })).toEqual({ style: "french" });
+    const answers = styleLevels("french").flat().map((p) => p.composer);
+    expect(answers).toContain("Jean-Jacques Goldman");
+    expect(answers).toContain("Édith Piaf");
+    expect(answers).not.toContain("BTS");
+    expect(styleLevels("french")).not.toBe(styleLevels("classical"));
   });
 });

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/jouer/$level")({
       { title: loaderData ? `${styleInfo(loaderData.style)?.label} · Niveau ${loaderData.level} — Classico Quizz` : "Jouer — Classico Quizz" },
       { name: "description", content: "Écoutez l'extrait et choisissez la bonne réponse parmi quatre propositions." },
       { property: "og:title", content: "Jouer — Classico Quizz" },
-      { property: "og:description", content: "Un blind test classique, K-pop ou génériques : écoutez et trouvez la bonne réponse." },
+      { property: "og:description", content: "Un blind test classique, K-pop, génériques ou chanson française : écoutez et trouvez la bonne réponse." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

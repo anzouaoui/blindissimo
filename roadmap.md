@@ -10,3 +10,8 @@
 - [x] Extend K-pop to 10 difficulty levels with 20 distinct original tracks each.
 - [x] Extend mixed cartoon/anime themes to 10 difficulty levels with 20 distinct original tracks each.
 - [x] Verify all 30 levels and category-specific score limits.
+
+# Chanson française
+- [x] Add 10 levels of 20 distinct original French songs and artist answers.
+- [x] Add category selection and separate saved scores/leaderboards/profile.
+- [x] Verify catalogue rules, playback and phone/desktop layouts.
