@@ -72,7 +72,7 @@ function MatchPage() {
       <SiteHeader />
       <main className="mx-auto max-w-2xl px-4 pb-10 sm:px-6">
         <Link to="/match" className="mb-3 inline-flex min-h-11 items-center text-sm text-primary">← Matchs</Link>
-        <h1 className="mb-5 font-display text-2xl font-extrabold sm:text-3xl">Match <span className="text-primary">{code}</span>{label && <span className="block text-base font-normal text-muted-foreground">{label} · {match.data?.match.mode === "live" ? "En direct" : "Chacun à son rythme"}</span>}</h1>
+        <h1 className="mb-5 font-display text-2xl font-extrabold sm:text-3xl">{match.data?.match.name ? <span className="block break-words">{match.data.match.name}</span> : "Match"} <span className="text-primary">{code}</span>{label && <span className="block text-base font-normal text-muted-foreground">{label} · {match.data?.match.mode === "live" ? "En direct" : "Chacun à son rythme"}</span>}</h1>
         {body}
       </main>
     </div>

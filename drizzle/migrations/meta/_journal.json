@@ -71,6 +71,13 @@
       "when": 1796382158304,
       "tag": "0009_rematch_waiting_room",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796382304502,
+      "tag": "0010_match_room_name",
+      "breakpoints": true
     }
   ]
 }

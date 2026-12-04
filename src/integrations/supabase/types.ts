@@ -64,6 +64,7 @@ export type Database = {
           host_id: string
           id: string
           mode: string
+          name: string | null
           next_code: string | null
           questions: NonNullable<Json>
           status: string
@@ -77,6 +78,7 @@ export type Database = {
           host_id: string
           id?: string
           mode: string
+          name?: string | null
           next_code?: string | null
           questions: NonNullable<Json>
           status?: string
@@ -89,6 +91,7 @@ export type Database = {
           host_id?: string
           id?: string
           mode?: string
+          name?: string | null
           next_code?: string | null
           questions?: NonNullable<Json>
           status?: string
@@ -160,7 +163,12 @@ export type Database = {
     }
     Functions: {
       create_match: {
-        Args: { _mode: string; _questions: Json; _style: string }
+        Args: {
+          _mode: string
+          _name?: string
+          _questions: Json
+          _style: string
+        }
         Returns: string
       }
       is_match_player: { Args: { _match: string }; Returns: boolean }

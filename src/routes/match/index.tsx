@@ -28,11 +28,12 @@ function MatchHome() {
   const [style, setStyle] = useState<MatchStyle>("random");
   const [mode, setMode] = useState<"live" | "async">("live");
   const [code, setCode] = useState("");
+  const [name, setName] = useState("");
 
   const create = useMutation({
     mutationFn: async () => {
       const questions = buildMatchQuestions(style, MUSIC_STYLES.map((s) => s.id));
-      const { data, error } = await supabase.rpc("create_match", { _mode: mode, _style: style, _questions: questions });
+      const { data, error } = await supabase.rpc("create_match", { _mode: mode, _style: style, _questions: questions, _name: name.trim() });
       if (error) throw error;
       return data;
     },
@@ -60,7 +61,10 @@ function MatchHome() {
               </form>
             </section>
             <section className="rounded-lg border border-border bg-card/70 p-4 sm:p-6">
-              <h2 className="mb-3 font-display text-xl font-bold">Créer un match</h2>
+              <h2 className="mb-1 font-display text-xl font-bold">Créer un salon privé</h2>
+              <p className="mb-3 text-sm text-muted-foreground">Seules les personnes qui ont le code pourront entrer.</p>
+              <label htmlFor="room-name" className="mb-2 block text-sm text-muted-foreground">Nom du salon</label>
+              <Input id="room-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Soirée blind test" maxLength={40} className="mb-5 h-11" />
               <p className="mb-2 text-sm text-muted-foreground">Catégorie</p>
               <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <Button variant="outline" className={pill(style === "random")} onClick={() => setStyle("random")}>Aléatoire</Button>
@@ -75,7 +79,7 @@ function MatchHome() {
                   <span className="font-semibold">Chacun à son rythme</span><span className="text-xs text-muted-foreground">Classement quand tout le monde a joué</span>
                 </Button>
               </div>
-              <Button className="h-12 w-full" onClick={() => create.mutate()} disabled={create.isPending}>Créer le match</Button>
+              <Button className="h-12 w-full" onClick={() => create.mutate()} disabled={create.isPending}>Créer le salon</Button>
             </section>
           </div>
         )}

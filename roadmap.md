@@ -25,3 +25,4 @@
 - [ ] Verify a real multi-player match: needs two signed-in accounts (test accounts declined).
 - [x] Rematch button: same players and settings, new questions, starts at once.
 - [x] Rematch waiting room: shows who joined, host launches once everyone is ready.
+- [x] Private rooms: optional room name + shareable code.
