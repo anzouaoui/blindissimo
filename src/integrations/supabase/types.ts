@@ -20,6 +20,7 @@ export type Database = {
           finished_at: string | null
           joined_at: string
           match_id: string
+          ready: boolean
           score: number
           user_id: string
           username: string
@@ -30,6 +31,7 @@ export type Database = {
           finished_at?: string | null
           joined_at?: string
           match_id: string
+          ready?: boolean
           score?: number
           user_id: string
           username: string
@@ -39,6 +41,7 @@ export type Database = {
           finished_at?: string | null
           joined_at?: string
           match_id?: string
+          ready?: boolean
           score?: number
           user_id?: string
           username?: string

@@ -64,6 +64,13 @@
       "when": 1796381989044,
       "tag": "0008_match_rematch",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796382158304,
+      "tag": "0009_rematch_waiting_room",
+      "breakpoints": true
     }
   ]
 }

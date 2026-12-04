@@ -16,7 +16,7 @@ export const Route = createFileRoute("/match/$code")({
   component: MatchPage,
 });
 
-type Player = { user_id: string; username: string; score: number; answers: Record<string, string>; finished_at: string | null };
+type Player = { user_id: string; username: string; score: number; answers: Record<string, string>; finished_at: string | null; ready: boolean };
 
 function MatchPage() {
   const { code } = Route.useParams();
@@ -40,7 +40,7 @@ function MatchPage() {
     queryFn: async () => {
       const [m, p] = await Promise.all([
         supabase.from("matches").select("*").eq("id", matchId!).single(),
-        supabase.from("match_players").select("user_id, username, score, answers, finished_at").eq("match_id", matchId!).order("joined_at"),
+        supabase.from("match_players").select("user_id, username, score, answers, finished_at, ready").eq("match_id", matchId!).order("joined_at"),
       ]);
       if (m.error) throw m.error;
       if (p.error) throw p.error;
@@ -84,6 +84,7 @@ function Lobby({ code, players, isHost, matchId, onChange }: { code: string; pla
     mutationFn: async () => { const { error } = await supabase.rpc("start_match", { _match: matchId }); if (error) throw error; },
     onSuccess: onChange, onError: () => toast.error("Le match n'a pas pu démarrer."),
   });
+  const waiting = players.filter((p) => !p.ready).length;
   const share = () => {
     const url = window.location.href;
     navigator.clipboard?.writeText(url).then(() => toast.success("Lien copié")).catch(() => toast.message(url));
@@ -94,9 +95,12 @@ function Lobby({ code, players, isHost, matchId, onChange }: { code: string; pla
       <Button variant="outline" className="h-11" onClick={share}><Copy className="size-4" /> Copier le lien</Button>
       <div>
         <p className="mb-2 text-sm text-muted-foreground">Joueurs ({players.length} / 8)</p>
-        <ul className="grid grid-cols-2 gap-2">{players.map((p) => <li key={p.user_id} className="truncate rounded-md bg-secondary px-3 py-2">{p.username}</li>)}</ul>
+        <ul className="grid grid-cols-2 gap-2">{players.map((p) => <li key={p.user_id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md px-3 py-2 ${p.ready ? "bg-secondary" : "border border-dashed border-border text-muted-foreground"}`}><span className="truncate">{p.username}</span><span className={`text-xs ${p.ready ? "text-success" : ""}`}>{p.ready ? "Prêt" : "En attente…"}</span></li>)}</ul>
       </div>
-      {isHost ? <Button className="h-12" onClick={() => start.mutate()} disabled={start.isPending}>Lancer le match</Button>
+      {isHost ? <>
+        {waiting > 0 && <p className="text-center text-sm text-muted-foreground">Encore {waiting} joueur{waiting > 1 ? "s" : ""} à attendre.</p>}
+        <Button className="h-12" onClick={() => start.mutate()} disabled={start.isPending || waiting > 0}>{waiting > 0 ? "En attente des joueurs" : "Tout le monde est prêt : lancer"}</Button>
+      </>
         : <p className="text-center text-sm text-muted-foreground">En attente du lancement par l'organisateur…</p>}
     </div>
   );
