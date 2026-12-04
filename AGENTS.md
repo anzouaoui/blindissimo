@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Classico Quizz
+- Audio excerpts come from iTunes Search previews via `getPreview` server fn (src/lib/preview.functions.ts); pieces store a search query, not a URL — no hosting/licensing of audio needed.
+- Scores are anonymous (pseudonym, no accounts); `scores` table allows public read/insert with CHECK limits. Leaderboard keeps each pseudonym's best score per level.
+- Piece catalogue lives in src/lib/pieces.ts (10 levels × 20); rules in src/lib/game.ts, tested in src/test/game.test.ts.

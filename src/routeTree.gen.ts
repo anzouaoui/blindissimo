@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ClassementRouteImport } from './routes/classement'
+import { Route as JouerLevelRouteImport } from './routes/jouer/$level'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClassementRoute = ClassementRouteImport.update({
+  id: '/classement',
+  path: '/classement',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JouerLevelRoute = JouerLevelRouteImport.update({
+  id: '/jouer/$level',
+  path: '/jouer/$level',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/classement': typeof ClassementRoute
+  '/jouer/$level': typeof JouerLevelRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/classement': typeof ClassementRoute
+  '/jouer/$level': typeof JouerLevelRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/classement': typeof ClassementRoute
+  '/jouer/$level': typeof JouerLevelRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/classement' | '/jouer/$level'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/classement' | '/jouer/$level'
+  id: '__root__' | '/' | '/classement' | '/jouer/$level'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ClassementRoute: typeof ClassementRoute
+  JouerLevelRoute: typeof JouerLevelRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/classement': {
+      id: '/classement'
+      path: '/classement'
+      fullPath: '/classement'
+      preLoaderRoute: typeof ClassementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jouer/$level': {
+      id: '/jouer/$level'
+      path: '/jouer/$level'
+      fullPath: '/jouer/$level'
+      preLoaderRoute: typeof JouerLevelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ClassementRoute: ClassementRoute,
+  JouerLevelRoute: JouerLevelRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
