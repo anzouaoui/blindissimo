@@ -36,3 +36,5 @@ use the editor.
 - Apple button shows title only: Apple's official logo file isn't in the project yet (never draw a substitute).
 - profiles/scores are owner-read only; public leaderboard goes through `leaderboard(level)` RPC and pseudo checks through `username_available(name)` (no ids exposed).
 - Use responsive grid navigation, shrinkable text tracks, and at least 44px phone touch targets; this prevents horizontal overflow and keeps game/account controls easy to tap.
+- Music styles are defined in a shared browser-safe catalogue; routes carry optional style search parameters, and scores/leaderboard/profile filter by style to preserve old classical links and avoid mixing rankings.
+- New-style tracks use pinned original Deezer recordings with strict lookup (no search replacement), so unavailable previews never silently become covers.

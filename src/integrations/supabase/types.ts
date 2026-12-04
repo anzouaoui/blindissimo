@@ -40,6 +40,7 @@ export type Database = {
           level: number
           player_name: string
           score: number
+          style: string
           user_id: string | null
         }
         ComputedFields: never
@@ -49,6 +50,7 @@ export type Database = {
           level: number
           player_name: string
           score: number
+          style?: string
           user_id?: string | null
         }
         Update: {
@@ -57,6 +59,7 @@ export type Database = {
           level?: number
           player_name?: string
           score?: number
+          style?: string
           user_id?: string | null
         }
         Relationships: [
@@ -76,6 +79,14 @@ export type Database = {
     Functions: {
       leaderboard: {
         Args: { _level: number }
+        Returns: {
+          is_me: boolean
+          player_name: string
+          score: number
+        }[]
+      }
+      leaderboard_by_style: {
+        Args: { _level: number; _style: string }
         Returns: {
           is_me: boolean
           player_name: string

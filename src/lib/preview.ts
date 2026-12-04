@@ -19,11 +19,12 @@ function jsonp<T>(url: string): Promise<T | null> {
   });
 }
 
-export async function findPreview(piece: { query: string; dz?: number }): Promise<string | null> {
+export async function findPreview(piece: { query: string; dz?: number; strict?: boolean }): Promise<string | null> {
   if (piece.dz) {
     const track = await jsonp<{ preview?: string }>(`https://api.deezer.com/track/${piece.dz}`);
     if (track?.preview) return track.preview;
   }
+  if (piece.strict) return null;
   const res = await jsonp<{ data?: { preview?: string }[] }>(
     `https://api.deezer.com/search?q=${encodeURIComponent(piece.query)}&limit=5`,
   );

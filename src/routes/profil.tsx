@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { LEVEL_NAMES } from "@/lib/pieces";
+import { styleLevelNames, parseStyle, type MusicStyle } from "@/lib/music-styles";
+import { StyleSelector } from "@/components/style-selector";
 
 export const Route = createFileRoute("/profil")({
   head: () => ({
@@ -38,6 +39,7 @@ function Profile() {
   const { user, username, ready, setUsername } = useAuth();
   const [name, setName] = useState("");
   const [best, setBest] = useState<Record<number, number>>({});
+  const [style, setStyle] = useState<MusicStyle>("classical");
   const [current, setCurrent] = useState("");
   const [pwd, setPwd] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,12 +47,15 @@ function Profile() {
   useEffect(() => { if (username) setName(username); }, [username]);
   useEffect(() => {
     if (!user) return;
-    supabase.from("scores").select("level, score").eq("user_id", user.id).then(({ data }) => {
+    let alive = true;
+    setBest({});
+    supabase.from("scores").select("level, score, style").eq("user_id", user.id).then(({ data }) => {
       const b: Record<number, number> = {};
-      for (const r of data ?? []) b[r.level] = Math.max(b[r.level] ?? 0, r.score);
-      setBest(b);
+      for (const r of data ?? []) if (parseStyle(r.style) === style) b[r.level] = Math.max(b[r.level] ?? 0, r.score);
+      if (alive) setBest(b);
     });
-  }, [user]);
+    return () => { alive = false; };
+  }, [user, style]);
 
   if (!ready) return <div className="min-h-screen"><SiteHeader /></div>;
   if (!user) {
@@ -99,9 +104,10 @@ function Profile() {
         </div>
 
         <Section title="Mes meilleurs scores">
-          <p className="mb-4 text-sm text-muted-foreground">{played} niveau{played > 1 ? "x" : ""} joué{played > 1 ? "s" : ""} · {total} / 200 points</p>
+          <div className="mb-4"><StyleSelector value={style} onChange={setStyle} /></div>
+          <p className="mb-4 text-sm text-muted-foreground">{played} niveau{played > 1 ? "x" : ""} joué{played > 1 ? "s" : ""} · {total} / {styleLevelNames(style).length * 20} points</p>
           <ul className="grid gap-2 sm:grid-cols-2">
-            {LEVEL_NAMES.map((n, i) => (
+            {styleLevelNames(style).map((n, i) => (
               <li key={n} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm">
                 <span className="truncate">{i + 1}. {n}</span>
                 <span className={best[i + 1] !== undefined ? "font-semibold text-primary" : "text-muted-foreground"}>

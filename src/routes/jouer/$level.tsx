@@ -7,20 +7,22 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { buildQuestions, type Question } from "@/lib/game";
-import { LEVEL_NAMES } from "@/lib/pieces";
+import { parseStyle, styleSearch, styleLevelNames, styleInfo, type MusicStyle } from "@/lib/music-styles";
 import { findPreview } from "@/lib/preview";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/jouer/$level")({
-  loader: ({ params }) => {
+  validateSearch: styleSearch,
+  loaderDeps: ({ search }) => ({ style: parseStyle(search.style) }),
+  loader: ({ params, deps }) => {
     const level = Number(params.level);
-    if (!Number.isInteger(level) || level < 1 || level > 10) throw notFound();
-    return { level };
+    if (!Number.isInteger(level) || level < 1 || level > styleLevelNames(deps.style).length) throw notFound();
+    return { level, style: deps.style };
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData ? `Niveau ${loaderData.level} — Classico Quizz` : "Classico Quizz" },
-      { name: "description", content: "Écoutez l'extrait et trouvez le compositeur." },
+      { title: loaderData ? `${styleInfo(loaderData.style)?.label} · Niveau ${loaderData.level} — Classico Quizz` : "Jouer — Classico Quizz" },
+      { name: "description", content: "Écoutez l'extrait et choisissez la bonne réponse parmi quatre propositions." },
       { property: "og:title", content: "Jouer — Classico Quizz" },
       { property: "og:description", content: "Écoutez l'extrait et trouvez le compositeur." },
       { property: "og:type", content: "website" },
@@ -35,16 +37,16 @@ export const Route = createFileRoute("/jouer/$level")({
 });
 
 function Game() {
-  const { level } = Route.useLoaderData();
+  const { level, style } = Route.useLoaderData();
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
 
   useEffect(() => {
-    setQuestions(buildQuestions(level));
+    setQuestions(buildQuestions(level, style));
     setIndex(0); setScore(0); setPicked(null);
-  }, [level]);
+  }, [level, style]);
 
   if (!questions) return <Shell level={level}><Loader2 className="mx-auto animate-spin" /></Shell>;
   const done = index >= questions.length;
@@ -53,13 +55,14 @@ function Game() {
   return (
     <Shell level={level}>
       {done || !q ? (
-        <Finish level={level} score={score} total={questions.length} onReplay={() => { setQuestions(buildQuestions(level)); setIndex(0); setScore(0); setPicked(null); }} />
+        <Finish level={level} style={style} score={score} total={questions.length} onReplay={() => { setQuestions(buildQuestions(level, style)); setIndex(0); setScore(0); setPicked(null); }} />
       ) : (
         <div>
           <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm text-muted-foreground sm:mb-6">
             <span>Morceau {index + 1} / {questions.length}</span>
             <span>Score : <strong className="text-primary">{score}</strong></span>
           </div>
+          <p className="mb-4 text-center text-sm text-muted-foreground">{styleInfo(style)?.prompt}</p>
           <Player key={`${index}-${q.query}`} piece={q} />
           <div className="mt-5 grid gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-3">
             {q.choices.map((c) => {
@@ -79,7 +82,7 @@ function Game() {
           {picked && (
             <div className="mt-4 flex flex-col items-center gap-3 text-center sm:mt-6" aria-live="polite">
               <p className="text-muted-foreground">
-                {picked === q.composer ? "Bravo !" : "Raté…"} C'était <em className="text-foreground">{q.title}</em> de <strong className="text-primary">{q.composer}</strong>.
+                {picked === q.composer ? "Bravo !" : "Raté…"} C'était <em className="text-foreground">{q.title}</em> {style === "cartoons" ? "—" : "de"} <strong className="text-primary">{q.composer}</strong>.
               </p>
               <Button className="h-12 w-full sm:w-auto" onClick={() => { setPicked(null); setIndex((i) => i + 1); }}>
                 {index + 1 < questions.length ? "Morceau suivant" : "Voir mon score"}
@@ -93,12 +96,14 @@ function Game() {
 }
 
 function Shell({ level, children }: { level: number; children: React.ReactNode }) {
+  const style = parseStyle(Route.useSearch().style);
   return (
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-2xl px-4 pb-10 sm:px-6 sm:pb-20">
+        <Link to="/" search={{ style }} className="mb-3 inline-flex min-h-11 items-center text-sm text-primary">← {styleInfo(style)?.label}</Link>
         <h1 className="mb-5 text-center font-display text-2xl font-extrabold leading-snug sm:mb-8 sm:text-4xl">
-          Niveau {level} <span className="text-primary">· {LEVEL_NAMES[level - 1]}</span>
+          Niveau {level} <span className="text-primary">· {styleLevelNames(style)[level - 1]}</span>
         </h1>
         {children}
       </main>
@@ -106,7 +111,7 @@ function Shell({ level, children }: { level: number; children: React.ReactNode }
   );
 }
 
-function Player({ piece }: { piece: { query: string; dz?: number } }) {
+function Player({ piece }: { piece: { query: string; dz?: number; strict?: boolean } }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [url, setUrl] = useState<string | null | undefined>(undefined);
   const [playing, setPlaying] = useState(false);
@@ -156,16 +161,16 @@ function Player({ piece }: { piece: { query: string; dz?: number } }) {
   );
 }
 
-function Finish({ level, score, total, onReplay }: { level: number; score: number; total: number; onReplay: () => void }) {
+function Finish({ level, style, score, total, onReplay }: { level: number; style: MusicStyle; score: number; total: number; onReplay: () => void }) {
   const navigate = useNavigate();
   const { user, username, ready } = useAuth();
   const save = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("not signed in");
-      const { error } = await supabase.from("scores").insert({ user_id: user.id, player_name: username ?? "joueur", level, score });
+      const { error } = await supabase.from("scores").insert({ user_id: user.id, player_name: username ?? "joueur", level, score, style });
       if (error) throw error;
     },
-    onSuccess: () => navigate({ to: "/classement", search: { niveau: level } }),
+    onSuccess: () => navigate({ to: "/classement", search: { niveau: level, style } }),
     onError: () => toast.error("Le score n'a pas pu être enregistré."),
   });
   return (
@@ -185,7 +190,8 @@ function Finish({ level, score, total, onReplay }: { level: number; score: numbe
       </div>
       <div className="mt-4 grid gap-2 text-sm sm:flex sm:justify-center">
         <Button variant="outline" className="h-11" onClick={onReplay}>Rejouer</Button>
-        {level < 10 && <Button asChild variant="outline" className="h-11"><Link to="/jouer/$level" params={{ level: String(level + 1) }}>Niveau suivant</Link></Button>}
+        {level < styleLevelNames(style).length && <Button asChild variant="outline" className="h-11"><Link to="/jouer/$level" params={{ level: String(level + 1) }} search={{ style }}>Niveau suivant</Link></Button>}
+        <Button asChild variant="link" className="h-11"><Link to="/" search={{ style }}>Choisir un style</Link></Button>
       </div>
     </div>
   );
