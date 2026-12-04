@@ -1,6 +1,5 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -9,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { buildQuestions, type Question } from "@/lib/game";
 import { LEVEL_NAMES } from "@/lib/pieces";
-import { getPreview } from "@/lib/preview.functions";
+import { findPreview } from "@/lib/preview";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/jouer/$level")({
@@ -108,7 +107,6 @@ function Shell({ level, children }: { level: number; children: React.ReactNode }
 }
 
 function Player({ query }: { query: string }) {
-  const fetchPreview = useServerFn(getPreview);
   const audio = useRef<HTMLAudioElement>(null);
   const [url, setUrl] = useState<string | null | undefined>(undefined);
   const [playing, setPlaying] = useState(false);
@@ -116,9 +114,9 @@ function Player({ query }: { query: string }) {
 
   useEffect(() => {
     let alive = true;
-    fetchPreview({ data: { query } }).then((r) => alive && setUrl(r.previewUrl)).catch(() => alive && setUrl(null));
+    findPreview(query).then((u) => alive && setUrl(u)).catch(() => alive && setUrl(null));
     return () => { alive = false; };
-  }, [query, fetchPreview]);
+  }, [query]);
 
   return (
     <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-card/70 p-8">

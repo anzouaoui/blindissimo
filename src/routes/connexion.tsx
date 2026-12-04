@@ -41,8 +41,8 @@ function AuthPage() {
     try {
       if (mode === "up") {
         const name = username.trim();
-        const { data: taken } = await supabase.from("profiles").select("id").ilike("username", name).maybeSingle();
-        if (taken) { toast.error("Ce pseudo est déjà pris."); return; }
+        const { data: free } = await supabase.rpc("username_available", { _name: name });
+        if (free === false) { toast.error("Ce pseudo est déjà pris."); return; }
         const { error } = await supabase.auth.signUp({
           email, password,
           options: { emailRedirectTo: window.location.origin, data: { username: name } },

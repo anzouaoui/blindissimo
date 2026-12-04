@@ -1,23 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { SiteHeader } from "@/components/site-header";
 import { supabase } from "@/integrations/supabase/client";
 import { LEVEL_NAMES } from "@/lib/pieces";
 
-type Row = { player_name: string; score: number; created_at: string; user_id: string | null };
+type Row = { player_name: string; score: number; is_me: boolean };
 
 const boardQuery = (level: number) =>
   queryOptions({
     queryKey: ["scores", level],
     queryFn: async (): Promise<Row[]> => {
-      const { data, error } = await supabase
-        .from("scores").select("player_name, score, created_at, user_id")
-        .eq("level", level).order("score", { ascending: false }).order("created_at").limit(1000);
+      const { data, error } = await supabase.rpc("leaderboard", { _level: level });
       if (error) throw error;
-      // best score per player
-      const seen = new Set<string>();
-      return (data ?? []).filter((r) => { const k = r.user_id ?? r.player_name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+      return data ?? [];
     },
   });
 
@@ -47,7 +43,9 @@ function Board() {
   const { niveau } = Route.useSearch();
   const { data } = useSuspenseQuery(boardQuery(niveau));
   const { user } = useAuth();
-  const myRank = user ? data.findIndex((r) => r.user_id === user.id) : -1;
+  const { data: mine } = useQuery({ ...boardQuery(niveau), queryKey: ["scores", niveau, user?.id ?? "anon"], enabled: !!user });
+  const rows = mine ?? data;
+  const myRank = rows.findIndex((r) => r.is_me);
 
   return (
     <div className="min-h-screen">
@@ -65,16 +63,16 @@ function Board() {
         <p className="mt-4 text-center text-muted-foreground">Niveau {niveau} · {LEVEL_NAMES[niveau - 1]}</p>
         {myRank >= 0 && (
           <p className="mt-4 rounded-lg border border-primary bg-primary/10 p-4 text-center">
-            Vous êtes <strong className="text-primary">{myRank + 1}<sup>{myRank === 0 ? "er" : "e"}</sup></strong> sur {data.length} joueurs
+            Vous êtes <strong className="text-primary">{myRank + 1}<sup>{myRank === 0 ? "er" : "e"}</sup></strong> sur {rows.length} joueurs
           </p>
         )}
-        {data.length === 0 ? (
+        {rows.length === 0 ? (
           <p className="mt-10 text-center text-muted-foreground">
             Aucun score pour l'instant. <Link to="/jouer/$level" params={{ level: String(niveau) }} className="text-primary underline">Soyez le premier !</Link>
           </p>
         ) : (
           <ol className="mt-6 divide-y divide-border rounded-xl border border-border bg-card/70">
-            {data.slice(0, 50).map((r, i) => (
+            {rows.slice(0, 50).map((r, i) => (
               <li key={r.player_name + i} className={`grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center px-5 py-3 ${i === myRank ? "bg-primary/10" : ""}`}>
                 <span className="font-display text-xl text-primary">{i + 1}</span>
                 <span className="truncate">{r.player_name}</span>

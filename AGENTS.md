@@ -30,7 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Classico Quizz
-- Audio excerpts come from iTunes Search previews via `getPreview` server fn (src/lib/preview.functions.ts); pieces store a search query, not a URL — no hosting/licensing of audio needed.
+- Audio excerpts come from iTunes Search previews fetched in the browser (src/lib/preview.ts; Apple blocks/limits server-side calls from hosting, CORS is open); pieces store a search query, not a URL — no hosting/licensing of audio needed.
 - Players sign in (email/password, Google, Apple); pseudo lives in `profiles.username` (unique, case-insensitive), created by signup trigger. Scores insert only for auth.uid(); a trigger overwrites player_name from the profile so pseudos can't be spoofed. Leaderboard keeps each player's best score per level (legacy rows without user_id grouped by name).
 - Piece catalogue lives in src/lib/pieces.ts (10 levels × 20); rules in src/lib/game.ts, tested in src/test/game.test.ts.
 - Apple button shows title only: Apple's official logo file isn't in the project yet (never draw a substitute).
+- profiles/scores are owner-read only; public leaderboard goes through `leaderboard(level)` RPC and pseudo checks through `username_available(name)` (no ids exposed).
