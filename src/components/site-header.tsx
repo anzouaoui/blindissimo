@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Music } from "lucide-react";
+import { Music, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { supabase } from "@/integrations/supabase/client";
 
 export function SiteHeader() {
   const { user, username } = useAuth();
@@ -15,8 +14,10 @@ export function SiteHeader() {
         <Link to="/classement" search={{ niveau: 1 }} className="hover:text-foreground" activeProps={{ className: "text-foreground" }}>Classement</Link>
         {user ? (
           <>
-            <span className="hidden text-foreground sm:inline">{username}</span>
-            <button className="hover:text-foreground" onClick={() => supabase.auth.signOut()}>Déconnexion</button>
+            <Link to="/profil" className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-foreground hover:border-primary" activeProps={{ className: "border-primary" }}>
+              <UserRound className="size-4" aria-hidden />
+              <span className="max-w-32 truncate">{username ?? "Mon profil"}</span>
+            </Link>
           </>
         ) : (
           <Link to="/connexion" className="rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground">Connexion</Link>

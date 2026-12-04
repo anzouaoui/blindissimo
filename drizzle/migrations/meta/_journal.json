@@ -15,6 +15,13 @@
       "when": 1796373069415,
       "tag": "0001_player_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796373433563,
+      "tag": "0002_sync_username_to_scores",
+      "breakpoints": true
     }
   ]
 }
