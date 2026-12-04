@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,7 +59,7 @@ function AuthPage() {
     } finally { setBusy(false); }
   }
 
-  async function social(provider: "google" | "lovable") {
+  async function social(provider: "google" | "apple") {
     const r = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
     if (r.error) { toast.error("La connexion a échoué."); return; }
     if (r.redirected) return;
@@ -82,8 +81,8 @@ function AuthPage() {
               <Button type="button" variant="outline" className="h-11 border-[#747775] bg-white text-[#1F1F1F] hover:bg-white/90 hover:text-[#1F1F1F]" onClick={() => social("google")}>
                 <GoogleG /> Continuer avec Google
               </Button>
-              <Button type="button" variant="outline" className="h-11" onClick={() => social("lovable")}>
-                <LovableMark className="size-[18px]" /> Continuer avec Lovable
+              <Button type="button" variant="outline" className="h-11 border-white bg-white text-black hover:bg-white/90 hover:text-black" onClick={() => social("apple")}>
+                Continuer avec Apple
               </Button>
             </div>
             <div className="my-6 text-center text-xs uppercase tracking-widest text-muted-foreground">ou par email</div>

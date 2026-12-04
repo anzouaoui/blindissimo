@@ -31,5 +31,6 @@ use the editor.
 
 ## Classico Quizz
 - Audio excerpts come from iTunes Search previews via `getPreview` server fn (src/lib/preview.functions.ts); pieces store a search query, not a URL — no hosting/licensing of audio needed.
-- Players sign in (email/password, Google, Lovable); pseudo lives in `profiles.username` (unique, case-insensitive), created by signup trigger. Scores insert only for auth.uid(); a trigger overwrites player_name from the profile so pseudos can't be spoofed. Leaderboard keeps each player's best score per level (legacy rows without user_id grouped by name).
+- Players sign in (email/password, Google, Apple); pseudo lives in `profiles.username` (unique, case-insensitive), created by signup trigger. Scores insert only for auth.uid(); a trigger overwrites player_name from the profile so pseudos can't be spoofed. Leaderboard keeps each player's best score per level (legacy rows without user_id grouped by name).
 - Piece catalogue lives in src/lib/pieces.ts (10 levels × 20); rules in src/lib/game.ts, tested in src/test/game.test.ts.
+- Apple button shows title only: Apple's official logo file isn't in the project yet (never draw a substitute).
