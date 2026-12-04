@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { buildQuestions } from "@/lib/game";
-import { parseStyle, styleLevels } from "@/lib/music-styles";
+import { parseStyle, styleLevels, styleLevelNames } from "@/lib/music-styles";
 
 describe("additional music styles", () => {
   for (const style of ["kpop", "cartoons"] as const) {
-    it(`${style} has twenty original pinned excerpts and four category-specific answers`, () => {
-      const questions = buildQuestions(1, style);
-      expect(questions).toHaveLength(20);
+    it(`${style} has ten levels of twenty original excerpts and four category-specific answers`, () => {
+      expect(styleLevels(style)).toHaveLength(10);
+      expect(styleLevelNames(style)).toHaveLength(10);
+      expect(styleLevelNames(style)[0]).toBe("Très simple");
+      expect(styleLevelNames(style)[9]).toBe("Expert");
+      const questions = Array.from({ length: 10 }, (_, i) => {
+        const level = buildQuestions(i + 1, style);
+        expect(level).toHaveLength(20);
+        return level;
+      }).flat();
       const answers = styleLevels(style).flat().map((p) => p.composer);
       for (const question of questions) {
         expect(new Set(question.choices).size).toBe(4);
@@ -15,7 +22,8 @@ describe("additional music styles", () => {
         expect(question.strict).toBe(true);
         expect(question.dz).toBeGreaterThan(0);
       }
-      expect(new Set(questions.map((q) => q.dz)).size).toBe(20);
+      expect(new Set(questions.map((q) => q.dz)).size).toBe(200);
+      expect(new Set(questions.map((q) => `${q.composer}|${q.title.toLowerCase()}`)).size).toBe(200);
     });
   }
   it("keeps classical as the default and preserves its ten levels", () => {

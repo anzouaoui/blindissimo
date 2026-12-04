@@ -38,3 +38,4 @@ use the editor.
 - Use responsive grid navigation, shrinkable text tracks, and at least 44px phone touch targets; this prevents horizontal overflow and keeps game/account controls easy to tap.
 - Music styles are defined in a shared browser-safe catalogue; routes carry optional style search parameters, and scores/leaderboard/profile filter by style to preserve old classical links and avoid mixing rankings.
 - New-style tracks use pinned original Deezer recordings with strict lookup (no search replacement), so unavailable previews never silently become covers.
+- Keep each non-classical catalogue in its own module and share difficulty names through the style registry; this makes large curated catalogues independently maintainable.
