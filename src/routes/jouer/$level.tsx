@@ -60,7 +60,7 @@ function Game() {
             <span>Morceau {index + 1} / {questions.length}</span>
             <span>Score : <strong className="text-primary">{score}</strong></span>
           </div>
-          <Player key={q.query} query={q.query} />
+          <Player key={q.query} piece={q} />
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {q.choices.map((c) => {
               const state = picked ? (c === q.composer ? "border-success bg-success/20" : c === picked ? "border-destructive bg-destructive/20" : "opacity-60") : "hover:border-primary";
@@ -106,7 +106,7 @@ function Shell({ level, children }: { level: number; children: React.ReactNode }
   );
 }
 
-function Player({ query }: { query: string }) {
+function Player({ piece }: { piece: { query: string; dz?: number } }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [url, setUrl] = useState<string | null | undefined>(undefined);
   const [playing, setPlaying] = useState(false);
@@ -114,9 +114,9 @@ function Player({ query }: { query: string }) {
 
   useEffect(() => {
     let alive = true;
-    findPreview(query).then((u) => alive && setUrl(u)).catch(() => alive && setUrl(null));
+    findPreview(piece).then((u) => alive && setUrl(u)).catch(() => alive && setUrl(null));
     return () => { alive = false; };
-  }, [query]);
+  }, [piece]);
 
   return (
     <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-card/70 p-8">

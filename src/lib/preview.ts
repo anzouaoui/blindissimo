@@ -1,33 +1,31 @@
 /**
- * Finds a 30-second excerpt for a search query, from the player's browser.
- * Deezer first (JSONP: its API has no CORS), then iTunes as a fallback (Apple often blocks/limits).
+ * Finds the 30-second excerpt of a piece, from the player's browser.
+ * Each piece carries a hand-checked Deezer track id (an original recording, not a cover);
+ * the track is fetched fresh each time because Deezer preview links expire.
+ * Deezer's API has no CORS, so it is called via JSONP.
  */
 let jsonpId = 0;
-function deezer(query: string): Promise<string | null> {
+function jsonp<T>(url: string): Promise<T | null> {
   return new Promise((resolve) => {
     const cb = `__dz${Date.now()}_${jsonpId++}`;
     const script = document.createElement("script");
     const w = window as unknown as Record<string, unknown>;
-    const done = (v: string | null) => { delete w[cb]; script.remove(); clearTimeout(t); resolve(v); };
+    const done = (v: T | null) => { delete w[cb]; script.remove(); clearTimeout(t); resolve(v); };
     const t = setTimeout(() => done(null), 8000);
-    w[cb] = (res: { data?: { preview?: string }[] }) => done(res.data?.find((d) => d.preview)?.preview ?? null);
+    w[cb] = (res: T) => done(res);
     script.onerror = () => done(null);
-    script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=5&output=jsonp&callback=${cb}`;
+    script.src = `${url}${url.includes("?") ? "&" : "?"}output=jsonp&callback=${cb}`;
     document.head.appendChild(script);
   });
 }
 
-async function itunes(query: string): Promise<string | null> {
-  try {
-    const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=5&country=fr`);
-    if (!res.ok) return null;
-    const json = (await res.json()) as { results?: { previewUrl?: string }[] };
-    return json.results?.find((r) => r.previewUrl)?.previewUrl ?? null;
-  } catch {
-    return null;
+export async function findPreview(piece: { query: string; dz?: number }): Promise<string | null> {
+  if (piece.dz) {
+    const track = await jsonp<{ preview?: string }>(`https://api.deezer.com/track/${piece.dz}`);
+    if (track?.preview) return track.preview;
   }
-}
-
-export async function findPreview(query: string): Promise<string | null> {
-  return (await deezer(query)) ?? (await itunes(query));
+  const res = await jsonp<{ data?: { preview?: string }[] }>(
+    `https://api.deezer.com/search?q=${encodeURIComponent(piece.query)}&limit=5`,
+  );
+  return res?.data?.find((d) => d.preview)?.preview ?? null;
 }

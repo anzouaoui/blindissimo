@@ -17,3 +17,11 @@ describe("game rules", () => {
     expect(buildChoices(1, "Mozart")).toContain("Mozart");
   });
 });
+
+describe("catalogue", () => {
+  it("pins every piece to a distinct vetted recording", () => {
+    const ids = LEVELS.flat().map((p) => p.dz);
+    expect(ids.every((id) => Number.isInteger(id) && id > 0)).toBe(true);
+    expect(new Set(ids).size).toBe(200);
+  });
+});
