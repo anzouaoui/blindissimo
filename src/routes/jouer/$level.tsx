@@ -134,7 +134,7 @@ function Player({ query }: { query: string }) {
             onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime / (e.currentTarget.duration || 30))}
           />
           <button
-            onClick={() => (playing ? audio.current?.pause() : void audio.current?.play())}
+            onClick={() => { if (playing) audio.current?.pause(); else audio.current?.play().catch(() => toast.error("Impossible de lancer l'extrait.")); }}
             className="flex size-24 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:scale-105"
             aria-label={playing ? "Pause" : "Écouter l'extrait"}
           >
