@@ -23,3 +23,4 @@
 - [x] Create/join matches up to 8 players, chosen or random category, 20 mixed-level questions.
 - [x] Live mode (host-paced, same excerpt) and own-pace mode with final ranking.
 - [ ] Verify a real multi-player match: needs two signed-in accounts (test accounts declined).
+- [x] Rematch button: same players and settings, new questions, starts at once.

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Copy, Loader2 } from "lucide-react";
@@ -7,8 +7,8 @@ import { SiteHeader } from "@/components/site-header";
 import { ExcerptPlayer } from "@/components/excerpt-player";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import type { MatchQuestion } from "@/lib/game";
-import { parseStyle, styleInfo } from "@/lib/music-styles";
+import { buildMatchQuestions, type MatchQuestion, type MatchStyle } from "@/lib/game";
+import { MUSIC_STYLES, parseStyle, styleInfo } from "@/lib/music-styles";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/match/$code")({
@@ -36,7 +36,7 @@ function MatchPage() {
   const match = useQuery({
     queryKey: ["match", matchId],
     enabled: !!matchId,
-    refetchInterval: (q) => (q.state.data?.match.status === "finished" ? false : 1500),
+    refetchInterval: (q) => (q.state.data?.match.status === "finished" ? (q.state.data.match.next_code ? false : 3000) : 1500),
     queryFn: async () => {
       const [m, p] = await Promise.all([
         supabase.from("matches").select("*").eq("id", matchId!).single(),
@@ -60,7 +60,7 @@ function MatchPage() {
     const questions = m.questions as unknown as MatchQuestion[];
     const isHost = m.host_id === user.id;
     if (m.status === "lobby") body = <Lobby code={m.code} players={players} isHost={isHost} matchId={m.id} onChange={refresh} />;
-    else if (m.status === "finished" || (m.mode === "async" && me?.finished_at)) body = <Ranking players={players} finished={m.status === "finished"} />;
+    else if (m.status === "finished" || (m.mode === "async" && me?.finished_at)) body = <Ranking players={players} finished={m.status === "finished"} matchId={m.id} style={m.style as MatchStyle} nextCode={m.next_code} />;
     else {
       const index = m.mode === "live" ? m.current_index : Object.keys(me?.answers ?? {}).length;
       body = <Round key={index} matchId={m.id} live={m.mode === "live"} isHost={isHost} index={index} q={questions[index]!} myAnswer={me?.answers[String(index)]} answered={players.filter((p) => p.answers[String(index)] !== undefined).length} total={players.length} score={me?.score ?? 0} onChange={refresh} />;
@@ -150,7 +150,17 @@ function Round({ matchId, live, isHost, index, q, myAnswer, answered, total, sco
   );
 }
 
-function Ranking({ players, finished }: { players: Player[]; finished: boolean }) {
+function Ranking({ players, finished, matchId, style, nextCode }: { players: Player[]; finished: boolean; matchId: string; style: MatchStyle; nextCode: string | null }) {
+  const navigate = useNavigate();
+  const rematch = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc("rematch", { _match: matchId, _questions: buildMatchQuestions(style, MUSIC_STYLES.map((s) => s.id)) });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (c) => navigate({ to: "/match/$code", params: { code: c } }),
+    onError: () => toast.error("La revanche n'a pas pu être lancée."),
+  });
   const sorted = [...players].sort((a, b) => b.score - a.score);
   const waiting = players.filter((p) => !p.finished_at).length;
   return (
@@ -166,7 +176,10 @@ function Ranking({ players, finished }: { players: Player[]; finished: boolean }
           </li>
         ))}
       </ol>
-      <Button asChild className="mt-5 h-12 w-full"><Link to="/match">Nouveau match</Link></Button>
+      {finished && (nextCode
+        ? <Button asChild className="mt-5 h-12 w-full"><Link to="/match/$code" params={{ code: nextCode }}>Rejoindre la revanche</Link></Button>
+        : <Button className="mt-5 h-12 w-full" onClick={() => rematch.mutate()} disabled={rematch.isPending}>Rejouer avec les mêmes joueurs</Button>)}
+      <Button asChild variant="outline" className="mt-2 h-12 w-full"><Link to="/match">Nouveau match</Link></Button>
     </div>
   );
 }

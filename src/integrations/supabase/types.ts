@@ -61,6 +61,7 @@ export type Database = {
           host_id: string
           id: string
           mode: string
+          next_code: string | null
           questions: NonNullable<Json>
           status: string
           style: string
@@ -73,6 +74,7 @@ export type Database = {
           host_id: string
           id?: string
           mode: string
+          next_code?: string | null
           questions: NonNullable<Json>
           status?: string
           style: string
@@ -84,6 +86,7 @@ export type Database = {
           host_id?: string
           id?: string
           mode?: string
+          next_code?: string | null
           questions?: NonNullable<Json>
           status?: string
           style?: string
@@ -176,6 +179,7 @@ export type Database = {
         }[]
       }
       next_question: { Args: { _match: string }; Returns: undefined }
+      rematch: { Args: { _match: string; _questions: Json }; Returns: string }
       start_match: { Args: { _match: string }; Returns: undefined }
       submit_answer: {
         Args: { _choice: string; _index: number; _match: string }
