@@ -74,7 +74,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      leaderboard: {
+        Args: { _level: number }
+        Returns: {
+          is_me: boolean
+          player_name: string
+          score: number
+        }[]
+      }
+      username_available: { Args: { _name: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
