@@ -28,3 +28,26 @@ export function buildQuestions(level: number, style: MusicStyle = "classical"): 
   const pieces = styleLevels(style)[level - 1] ?? [];
   return shuffle(pieces).map((p) => ({ ...p, choices: buildChoices(level, p.composer, Math.random, style) }));
 }
+
+export type MatchStyle = MusicStyle | "random";
+export type MatchQuestion = Question & { style: MusicStyle; level: number };
+
+/** 20 questions mixing all ten levels (two per level); "random" draws a style per question. */
+export function buildMatchQuestions(style: MatchStyle, styles: MusicStyle[], rand: () => number = Math.random): MatchQuestion[] {
+  const out: MatchQuestion[] = [];
+  const used = new Set<string>();
+  for (let level = 1; level <= 10; level++) {
+    for (let k = 0; k < 2; k++) {
+      for (let tries = 0; tries < 50; tries++) {
+        const s = style === "random" ? styles[Math.floor(rand() * styles.length)] ?? "classical" : style;
+        const pool = styleLevels(s)[level - 1] ?? [];
+        const p = pool[Math.floor(rand() * pool.length)];
+        if (!p || used.has(`${s}:${p.query}`)) continue;
+        used.add(`${s}:${p.query}`);
+        out.push({ ...p, style: s, level, choices: buildChoices(level, p.composer, rand, s) });
+        break;
+      }
+    }
+  }
+  return shuffle(out, rand);
+}

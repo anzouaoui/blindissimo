@@ -10,9 +10,10 @@ export function SiteHeader() {
       <Link to="/" className="flex min-w-0 items-center gap-2 font-display text-xl font-extrabold text-primary sm:text-2xl">
         <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-md border border-primary/40 bg-secondary font-sans text-lg font-black leading-none text-primary sm:size-9 sm:text-xl">B</span><span className="truncate">Blindissimo</span>
       </Link>
-      <nav aria-label="Navigation principale" className="col-span-2 row-start-2 grid grid-cols-2 gap-2 border-b border-border pb-3 text-sm text-muted-foreground sm:flex sm:border-0 sm:pb-0">
+      <nav aria-label="Navigation principale" className="col-span-2 row-start-2 grid grid-cols-3 gap-2 border-b border-border pb-3 text-sm text-muted-foreground sm:flex sm:border-0 sm:pb-0">
         <Button asChild variant="ghost" className="h-11 sm:h-9"><Link to="/" activeProps={{ className: "bg-muted text-foreground" }} activeOptions={{ exact: true }}>Niveaux</Link></Button>
         <Button asChild variant="ghost" className="h-11 sm:h-9"><Link to="/classement" search={{ niveau: 1 }} activeProps={{ className: "bg-muted text-foreground" }}>Classement</Link></Button>
+        <Button asChild variant="ghost" className="h-11 sm:h-9"><Link to="/match" activeProps={{ className: "bg-muted text-foreground" }}>Match</Link></Button>
       </nav>
       <div className="col-start-2 row-start-1 shrink-0">
         {user ? (

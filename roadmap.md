@@ -19,3 +19,7 @@
 - [x] Add four categories with 10 levels of 20 pinned original recordings each.
 - [x] Accept the new categories in saved scores and leaderboards.
 - [x] Verify catalogue rules, category tabs on phone and playback.
+# Matchs entre amis
+- [x] Create/join matches up to 8 players, chosen or random category, 20 mixed-level questions.
+- [x] Live mode (host-paced, same excerpt) and own-pace mode with final ranking.
+- [ ] Verify a real multi-player match: needs two signed-in accounts (test accounts declined).

@@ -39,3 +39,4 @@ use the editor.
 - Music styles are defined in a shared browser-safe catalogue; routes carry optional style search parameters, and scores/leaderboard/profile filter by style to preserve old classical links and avoid mixing rankings.
 - New-style tracks use pinned original Deezer recordings with strict lookup (no search replacement), so unavailable previews never silently become covers.
 - Keep each non-classical catalogue in its own module and share difficulty names through the style registry; this makes large curated catalogues independently maintainable.
+- Multiplayer matches: questions are generated in the browser and stored on `matches`; all writes go through security-definer RPCs (create/join/start/next/submit) so scores are computed server-side and limits (8 players, one answer per question) can't be bypassed. Clients poll every 1.5 s instead of realtime for simplicity.

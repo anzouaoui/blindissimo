@@ -14,6 +14,82 @@ export type Database = {
   }
   public: {
     Tables: {
+      match_players: {
+        Row: {
+          answers: NonNullable<Json>
+          finished_at: string | null
+          joined_at: string
+          match_id: string
+          score: number
+          user_id: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          finished_at?: string | null
+          joined_at?: string
+          match_id: string
+          score?: number
+          user_id: string
+          username: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          finished_at?: string | null
+          joined_at?: string
+          match_id?: string
+          score?: number
+          user_id?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_players_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      matches: {
+        Row: {
+          code: string
+          created_at: string
+          current_index: number
+          host_id: string
+          id: string
+          mode: string
+          questions: NonNullable<Json>
+          status: string
+          style: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          current_index?: number
+          host_id: string
+          id?: string
+          mode: string
+          questions: NonNullable<Json>
+          status?: string
+          style: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          current_index?: number
+          host_id?: string
+          id?: string
+          mode?: string
+          questions?: NonNullable<Json>
+          status?: string
+          style?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -77,6 +153,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_match: {
+        Args: { _mode: string; _questions: Json; _style: string }
+        Returns: string
+      }
+      is_match_player: { Args: { _match: string }; Returns: boolean }
+      join_match: { Args: { _code: string }; Returns: string }
       leaderboard: {
         Args: { _level: number }
         Returns: {
@@ -92,6 +174,12 @@ export type Database = {
           player_name: string
           score: number
         }[]
+      }
+      next_question: { Args: { _match: string }; Returns: undefined }
+      start_match: { Args: { _match: string }; Returns: undefined }
+      submit_answer: {
+        Args: { _choice: string; _index: number; _match: string }
+        Returns: boolean
       }
       username_available: { Args: { _name: string }; Returns: boolean }
     }
