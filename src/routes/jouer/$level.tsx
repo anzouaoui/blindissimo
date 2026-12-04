@@ -6,7 +6,7 @@ import { Pause, Play, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/use-auth";
 import { buildQuestions, type Question } from "@/lib/game";
 import { LEVEL_NAMES } from "@/lib/pieces";
 import { getPreview } from "@/lib/preview.functions";
@@ -153,14 +153,12 @@ function Player({ query }: { query: string }) {
 
 function Finish({ level, score, total, onReplay }: { level: number; score: number; total: number; onReplay: () => void }) {
   const navigate = useNavigate();
-  const [name, setName] = useState("");
-  useEffect(() => { setName(localStorage.getItem("classico-name") ?? ""); }, []);
+  const { user, username, ready } = useAuth();
   const save = useMutation({
     mutationFn: async () => {
-      const player_name = name.trim();
-      const { error } = await supabase.from("scores").insert({ player_name, level, score });
+      if (!user) throw new Error("not signed in");
+      const { error } = await supabase.from("scores").insert({ user_id: user.id, player_name: username ?? "joueur", level, score });
       if (error) throw error;
-      localStorage.setItem("classico-name", player_name);
     },
     onSuccess: () => navigate({ to: "/classement", search: { niveau: level } }),
     onError: () => toast.error("Le score n'a pas pu être enregistré."),
@@ -169,10 +167,17 @@ function Finish({ level, score, total, onReplay }: { level: number; score: numbe
     <div className="rounded-xl border border-border bg-card/70 p-8 text-center">
       <p className="text-muted-foreground">Votre score</p>
       <p className="font-display text-7xl font-extrabold text-primary">{score}<span className="text-3xl text-muted-foreground"> / {total}</span></p>
-      <form className="mx-auto mt-6 flex max-w-sm gap-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-        <Input aria-label="Votre pseudo" placeholder="Votre pseudo" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={24} required />
-        <Button type="submit" disabled={save.isPending || name.trim().length < 2}>Enregistrer</Button>
-      </form>
+      <div className="mt-6">
+        {!ready ? null : user ? (
+          <Button onClick={() => save.mutate()} disabled={save.isPending || save.isSuccess}>
+            Enregistrer mon score{username ? ` (${username})` : ""}
+          </Button>
+        ) : (
+          <p className="text-muted-foreground">
+            <Link to="/connexion" className="text-primary underline">Connectez-vous</Link> pour enregistrer votre score.
+          </p>
+        )}
+      </div>
       <div className="mt-4 flex justify-center gap-4 text-sm">
         <button onClick={onReplay} className="text-primary underline">Rejouer</button>
         {level < 10 && <Link to="/jouer/$level" params={{ level: String(level + 1) }} className="text-primary underline">Niveau suivant</Link>}

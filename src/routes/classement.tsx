@@ -1,23 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
 import { SiteHeader } from "@/components/site-header";
 import { supabase } from "@/integrations/supabase/client";
 import { LEVEL_NAMES } from "@/lib/pieces";
 
-type Row = { player_name: string; score: number; created_at: string };
+type Row = { player_name: string; score: number; created_at: string; user_id: string | null };
 
 const boardQuery = (level: number) =>
   queryOptions({
     queryKey: ["scores", level],
     queryFn: async (): Promise<Row[]> => {
       const { data, error } = await supabase
-        .from("scores").select("player_name, score, created_at")
+        .from("scores").select("player_name, score, created_at, user_id")
         .eq("level", level).order("score", { ascending: false }).order("created_at").limit(1000);
       if (error) throw error;
       // best score per player
       const seen = new Set<string>();
-      return (data ?? []).filter((r) => { const k = r.player_name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+      return (data ?? []).filter((r) => { const k = r.user_id ?? r.player_name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
     },
   });
 
@@ -46,9 +46,8 @@ export const Route = createFileRoute("/classement")({
 function Board() {
   const { niveau } = Route.useSearch();
   const { data } = useSuspenseQuery(boardQuery(niveau));
-  const [me, setMe] = useState("");
-  useEffect(() => { setMe((localStorage.getItem("classico-name") ?? "").toLowerCase()); }, []);
-  const myRank = me ? data.findIndex((r) => r.player_name.toLowerCase() === me) : -1;
+  const { user } = useAuth();
+  const myRank = user ? data.findIndex((r) => r.user_id === user.id) : -1;
 
   return (
     <div className="min-h-screen">
