@@ -26,3 +26,4 @@
 - [x] Rematch button: same players and settings, new questions, starts at once.
 - [x] Rematch waiting room: shows who joined, host launches once everyone is ready.
 - [x] Private rooms: optional room name + shareable code.
+- [x] Copy buttons for the room code and the invitation link.
