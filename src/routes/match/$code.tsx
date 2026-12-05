@@ -12,7 +12,15 @@ import { MUSIC_STYLES, parseStyle, styleInfo } from "@/lib/music-styles";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/match/$code")({
-  head: () => ({ meta: [{ title: "Match — Blindissimo" }, { name: "description", content: "Match de blind test entre amis." }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Salon multijoueur — Blindissimo" },
+    { name: "description", content: "Salon de blind test multijoueur jusqu'à 8 participants." },
+    { property: "og:title", content: "Salon multijoueur — Blindissimo" },
+    { property: "og:description", content: "Rejoignez ce salon de blind test multijoueur." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: MatchPage,
 });
 
@@ -59,7 +67,7 @@ function MatchPage() {
     const me = players.find((p) => p.user_id === user.id);
     const questions = m.questions as unknown as MatchQuestion[];
     const isHost = m.host_id === user.id;
-    if (m.status === "lobby") body = <Lobby code={m.code} players={players} isHost={isHost} matchId={m.id} onChange={refresh} />;
+    if (m.status === "lobby") body = <Lobby code={m.code} players={players} isHost={isHost} isPublic={m.is_public} matchId={m.id} onChange={refresh} />;
     else if (m.status === "finished" || (m.mode === "async" && me?.finished_at)) body = <Ranking players={players} finished={m.status === "finished"} matchId={m.id} style={m.style as MatchStyle} nextCode={m.next_code} />;
     else {
       const index = m.mode === "live" ? m.current_index : Object.keys(me?.answers ?? {}).length;
@@ -72,14 +80,14 @@ function MatchPage() {
       <SiteHeader />
       <main className="mx-auto max-w-2xl px-4 pb-10 sm:px-6">
         <Link to="/match" className="mb-3 inline-flex min-h-11 items-center text-sm text-primary">← Matchs</Link>
-        <h1 className="mb-5 font-display text-2xl font-extrabold sm:text-3xl">{match.data?.match.name ? <span className="block break-words">{match.data.match.name}</span> : "Match"} <span className="text-primary">{code}</span>{label && <span className="block text-base font-normal text-muted-foreground">{label} · {match.data?.match.mode === "live" ? "En direct" : "Chacun à son rythme"}</span>}</h1>
+        <h1 className="mb-5 font-display text-2xl font-extrabold sm:text-3xl">{match.data?.match.name ? <span className="block break-words">{match.data.match.name}</span> : "Match"} <span className="text-primary">{code}</span>{label && <span className="block text-base font-normal text-muted-foreground">{label} · {match.data?.match.mode === "live" ? "En direct" : "Chacun à son rythme"} · {match.data?.match.is_public ? "Salon public" : "Salon privé"}</span>}</h1>
         {body}
       </main>
     </div>
   );
 }
 
-function Lobby({ code, players, isHost, matchId, onChange }: { code: string; players: Player[]; isHost: boolean; matchId: string; onChange: () => void }) {
+function Lobby({ code, players, isHost, isPublic, matchId, onChange }: { code: string; players: Player[]; isHost: boolean; isPublic: boolean; matchId: string; onChange: () => void }) {
   const start = useMutation({
     mutationFn: async () => { const { error } = await supabase.rpc("start_match", { _match: matchId }); if (error) throw error; },
     onSuccess: onChange, onError: () => toast.error("Le match n'a pas pu démarrer."),
@@ -94,7 +102,7 @@ function Lobby({ code, players, isHost, matchId, onChange }: { code: string; pla
   };
   return (
     <div className="grid gap-4 rounded-lg border border-border bg-card/70 p-4 sm:p-6">
-      <p className="text-muted-foreground">Partagez le code <strong className="text-primary">{code}</strong> ou le lien du match.</p>
+      <p className="text-muted-foreground">{isPublic ? "Ce salon est visible par tous les joueurs connectés. Vous pouvez aussi partager son code" : "Partagez le code"} <strong className="text-primary">{code}</strong> ou son lien.</p>
       <div className="grid gap-2 sm:grid-cols-2">
         <Button variant="outline" className="h-11" onClick={() => copy(code, "Code")}><Copy className="size-4" /> Copier le code</Button>
         <Button variant="outline" className="h-11" onClick={() => copy(window.location.href, "Lien")}><Copy className="size-4" /> Copier le lien</Button>

@@ -78,6 +78,34 @@
       "when": 1796382304502,
       "tag": "0010_match_room_name",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796456629692,
+      "tag": "0011_match_room_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796456636321,
+      "tag": "0012_create_public_match_function",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796456642928,
+      "tag": "0013_list_public_match_rooms",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796456647711,
+      "tag": "0014_rematch_keeps_room_visibility",
+      "breakpoints": true
     }
   ]
 }

@@ -63,6 +63,7 @@ export type Database = {
           current_index: number
           host_id: string
           id: string
+          is_public: boolean
           mode: string
           name: string | null
           next_code: string | null
@@ -77,6 +78,7 @@ export type Database = {
           current_index?: number
           host_id: string
           id?: string
+          is_public?: boolean
           mode: string
           name?: string | null
           next_code?: string | null
@@ -90,6 +92,7 @@ export type Database = {
           current_index?: number
           host_id?: string
           id?: string
+          is_public?: boolean
           mode?: string
           name?: string | null
           next_code?: string | null
@@ -171,6 +174,15 @@ export type Database = {
         }
         Returns: string
       }
+      create_public_match: {
+        Args: {
+          _mode: string
+          _name?: string
+          _questions: Json
+          _style: string
+        }
+        Returns: string
+      }
       is_match_player: { Args: { _match: string }; Returns: boolean }
       join_match: { Args: { _code: string }; Returns: string }
       leaderboard: {
@@ -190,6 +202,18 @@ export type Database = {
         }[]
       }
       next_question: { Args: { _match: string }; Returns: undefined }
+      public_rooms: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          code: string
+          created_at: string
+          host_name: string
+          mode: string
+          name: string
+          player_count: number
+          style: string
+        }[]
+      }
       rematch: { Args: { _match: string; _questions: Json }; Returns: string }
       start_match: { Args: { _match: string }; Returns: undefined }
       submit_answer: {

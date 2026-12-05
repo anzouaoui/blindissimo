@@ -27,3 +27,5 @@
 - [x] Rematch waiting room: shows who joined, host launches once everyone is ready.
 - [x] Private rooms: optional room name + shareable code.
 - [x] Copy buttons for the room code and the invitation link.
+- [x] Public room directory and public/private creation, with 8 participants maximum.
+- [ ] Verify public room creation and joining end to end: needs two signed-in accounts (test accounts declined).
