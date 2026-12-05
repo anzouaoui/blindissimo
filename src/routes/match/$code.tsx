@@ -85,14 +85,20 @@ function Lobby({ code, players, isHost, matchId, onChange }: { code: string; pla
     onSuccess: onChange, onError: () => toast.error("Le match n'a pas pu démarrer."),
   });
   const waiting = players.filter((p) => !p.ready).length;
-  const share = () => {
-    const url = window.location.href;
-    navigator.clipboard?.writeText(url).then(() => toast.success("Lien copié")).catch(() => toast.message(url));
+  const copy = (text: string, label: string) => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast.success(`${label} copié`)).catch(() => toast.message(text));
+    } else {
+      toast.message(text);
+    }
   };
   return (
     <div className="grid gap-4 rounded-lg border border-border bg-card/70 p-4 sm:p-6">
       <p className="text-muted-foreground">Partagez le code <strong className="text-primary">{code}</strong> ou le lien du match.</p>
-      <Button variant="outline" className="h-11" onClick={share}><Copy className="size-4" /> Copier le lien</Button>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Button variant="outline" className="h-11" onClick={() => copy(code, "Code")}><Copy className="size-4" /> Copier le code</Button>
+        <Button variant="outline" className="h-11" onClick={() => copy(window.location.href, "Lien")}><Copy className="size-4" /> Copier le lien</Button>
+      </div>
       <div>
         <p className="mb-2 text-sm text-muted-foreground">Joueurs ({players.length} / 8)</p>
         <ul className="grid grid-cols-2 gap-2">{players.map((p) => <li key={p.user_id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md px-3 py-2 ${p.ready ? "bg-secondary" : "border border-dashed border-border text-muted-foreground"}`}><span className="truncate">{p.username}</span><span className={`text-xs ${p.ready ? "text-success" : ""}`}>{p.ready ? "Prêt" : "En attente…"}</span></li>)}</ul>
